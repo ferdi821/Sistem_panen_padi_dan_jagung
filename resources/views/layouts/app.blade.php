@@ -343,18 +343,56 @@
             transition: background-color 0.25s ease, border-color 0.25s ease;
         }
 
-        .topbar-badge {
-            background-color: #f1f5f3;
+        /* Dropdown Pill User di Topbar */
+        .topbar-divider {
+            width: 1px;
+            height: 24px;
+            background-color: #cbd5e1;
+        }
+
+        .user-dropdown-btn {
+            background-color: #f8fafc;
+            border: 1px solid #cbd5e1;
             border-radius: 50px;
-            padding: 0.25rem 0.6rem;
-            font-size: 0.7rem;
+            padding: 0.32rem 0.75rem;
+            font-size: 0.82rem;
             font-weight: 600;
+            color: #1e293b;
             display: flex;
             align-items: center;
-            gap: 0.3rem;
+            gap: 0.45rem;
             white-space: nowrap;
             flex-shrink: 0;
-            transition: background-color 0.25s ease, color 0.25s ease;
+            transition: all 0.2s ease;
+        }
+
+        .user-dropdown-btn:hover,
+        .user-dropdown-btn[aria-expanded="true"] {
+            background-color: #f1f5f9;
+            border-color: #94a3b8;
+            color: #0f172a;
+        }
+
+        .user-dropdown-menu {
+            min-width: 240px;
+            border-radius: 16px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+            padding: 0.5rem 0;
+            margin-top: 0.5rem !important;
+        }
+
+        .user-dropdown-menu .dropdown-item {
+            padding: 0.6rem 1.1rem;
+            font-size: 0.88rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .user-dropdown-menu .dropdown-item:hover {
+            background-color: #f1f5f9;
         }
 
         /* Tombol Switch Mode Gelap / Terang */
@@ -436,10 +474,34 @@
             color: #f8fafc !important;
         }
 
-        html[data-bs-theme="dark"] .topbar-badge {
+        html[data-bs-theme="dark"] .topbar-divider {
+            background-color: #334155 !important;
+        }
+
+        html[data-bs-theme="dark"] .user-dropdown-btn {
             background-color: #1e293b !important;
+            border-color: #334155 !important;
             color: #f8fafc !important;
-            border: 1px solid #334155 !important;
+        }
+
+        html[data-bs-theme="dark"] .user-dropdown-btn:hover,
+        html[data-bs-theme="dark"] .user-dropdown-btn[aria-expanded="true"] {
+            background-color: #273549 !important;
+            border-color: #475569 !important;
+        }
+
+        html[data-bs-theme="dark"] .user-dropdown-menu {
+            background-color: #162033 !important;
+            border-color: #2c3b57 !important;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45) !important;
+        }
+
+        html[data-bs-theme="dark"] .user-dropdown-menu .dropdown-item {
+            color: #f8fafc !important;
+        }
+
+        html[data-bs-theme="dark"] .user-dropdown-menu .dropdown-item:hover {
+            background-color: #1e293b !important;
         }
 
         html[data-bs-theme="dark"] #themeToggle {
@@ -722,12 +784,6 @@
                         @endif
                     </div>
                 </div>
-                <form action="{{ Route::has('logout') ? route('logout') : '#' }}" method="POST" class="d-inline m-0">
-                    @csrf
-                    <button type="submit" class="btn btn-sm text-white-50 border-0 p-1" title="Logout">
-                        <i class="bi bi-box-arrow-right fs-6"></i>
-                    </button>
-                </form>
             </div>
         </div>
     </aside>
@@ -747,24 +803,53 @@
                 </div>
             </div>
 
-            <!-- TOMBOL DARK/LIGHT MODE + BADGE USER -->
+            <!-- TOMBOL DARK/LIGHT MODE + DROPDOWN USER -->
             <div class="d-flex align-items-center gap-2 ms-auto flex-shrink-0">
                 <button id="themeToggle" type="button" title="Ganti Tema Gelap / Terang">
                     <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
                 </button>
 
-                <div class="topbar-badge">
-                    <span class="d-none d-md-inline me-1">Halo, {{ $userName }}</span>
-                    @if($namaProvinsi)
-                        <span class="badge bg-secondary text-uppercase" style="font-size: 0.6rem;">
-                            <span class="badge-full">{{ $namaProvinsi }}</span>
-                            <span class="badge-short">{{ $namaProvinsiShort }}</span>
+                <div class="topbar-divider mx-1"></div>
+
+                <div class="dropdown">
+                    <button class="user-dropdown-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span class="d-none d-sm-inline text-truncate" style="max-width: 170px;">{{ $userName }}</span>
+                        @if($namaProvinsi)
+                            <span class="badge bg-secondary text-uppercase" style="font-size: 0.62rem;">
+                                <span class="badge-full">{{ $namaProvinsi }}</span>
+                                <span class="badge-short">{{ $namaProvinsiShort }}</span>
+                            </span>
+                        @endif
+                        <span class="badge text-uppercase" style="background-color: var(--primary-green); font-size: 0.62rem;">
+                            <span class="badge-full">{{ $userRole }}</span>
+                            <span class="badge-short">{{ $userRoleShort }}</span>
                         </span>
-                    @endif
-                    <span class="badge bg-success text-uppercase" style="background-color: var(--primary-green) !important; font-size: 0.6rem;">
-                        <span class="badge-full">{{ $userRole }}</span>
-                        <span class="badge-short">{{ $userRoleShort }}</span>
-                    </span>
+                        <i class="bi bi-chevron-down small ms-1"></i>
+                    </button>
+
+                    <ul class="dropdown-menu dropdown-menu-end user-dropdown-menu">
+                        <li class="px-3 py-2">
+                            <div class="fw-bold text-truncate" style="font-size: 0.9rem;">{{ $userName }}</div>
+                            <div class="text-muted text-truncate" style="font-size: 0.78rem;">{{ $currentUser->email ?? '-' }}</div>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <a class="dropdown-item" href="{{ Route::has('profile.edit') ? route('profile.edit') : '#' }}">
+                                <i class="bi bi-person-gear fs-6 text-success"></i>
+                                <span>Profil Saya</span>
+                            </a>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <form action="{{ Route::has('logout') ? route('logout') : '#' }}" method="POST" class="m-0">
+                                @csrf
+                                <button type="submit" class="dropdown-item text-danger w-100 text-start">
+                                    <i class="bi bi-box-arrow-right fs-6"></i>
+                                    <span>Keluar (Logout)</span>
+                                </button>
+                            </form>
+                        </li>
+                    </ul>
                 </div>
             </div>
         </header>

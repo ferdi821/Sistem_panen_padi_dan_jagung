@@ -10,6 +10,7 @@ use App\Http\Controllers\BenihController;
 use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\SystemSettingController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Admin\Reports\AdminRekapReportController;
 use App\Http\Controllers\Petugas\Reports\PetugasRekapReportController;
 
@@ -27,6 +28,11 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middl
 
 // Route Authenticated
 Route::middleware(['auth'])->group(function () {
+
+    // Pengaturan Profil Pengguna (Semua Role)
+    Route::get('/profil', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profil', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profil/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 
     // Halaman Monitoring Utama (Admin Pusat, Pimpinan & Petugas Provinsi)
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
