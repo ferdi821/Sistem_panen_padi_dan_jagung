@@ -322,13 +322,65 @@
             width: calc(100% - var(--sidebar-collapsed-width));
         }
 
-        @media (max-width: 991.98px) {
+        /* Tablet (768px - 991px): Sidebar mini 82px */
+        @media (min-width: 768px) and (max-width: 991.98px) {
             #main-wrapper {
                 margin-left: var(--sidebar-collapsed-width) !important;
                 width: calc(100% - var(--sidebar-collapsed-width)) !important;
             }
             #sidebar:not(.collapsed) {
                 box-shadow: 6px 0 24px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        /* HP (< 768px): Sidebar slide-in drawer agar layar konten 100% penuh */
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 1045;
+            backdrop-filter: blur(2px);
+        }
+
+        .sidebar-backdrop.show {
+            display: block;
+        }
+
+        #mobileMenuBtn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #106742;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+
+        html[data-bs-theme="dark"] #mobileMenuBtn {
+            background-color: #1e293b;
+            border-color: #334155;
+            color: #34d399;
+        }
+
+        @media (max-width: 767.98px) {
+            #sidebar {
+                width: 265px !important;
+                transform: translateX(-100%);
+                box-shadow: none;
+            }
+            #sidebar.mobile-open {
+                transform: translateX(0);
+                box-shadow: 8px 0 28px rgba(0, 0, 0, 0.35);
+            }
+            #main-wrapper,
+            #sidebar.collapsed ~ #main-wrapper {
+                margin-left: 0 !important;
+                width: 100% !important;
             }
         }
 
@@ -430,7 +482,7 @@
             .badge-full { display: none !important; }
             .badge-short { display: inline-block !important; }
             .topbar-subtitle { display: none !important; }
-            .topbar { padding: 0.4rem 0.6rem; }
+            .topbar { padding: 0.4rem 0.6rem; min-height: 60px; }
         }
 
         /* =========================================================
@@ -538,13 +590,22 @@
             color: #f8fafc !important;
         }
 
-        /* Judul halaman & teks umum yang hijau gelap dijadikan putih bersih (KECUALI .badge dan isi tabel) */
+        /* Judul halaman & teks umum yang gelap/hijau gelap dijadikan putih bersih (KECUALI .badge dan isi tabel) */
         html[data-bs-theme="dark"] main h1,
         html[data-bs-theme="dark"] main h2,
         html[data-bs-theme="dark"] main h3,
         html[data-bs-theme="dark"] main h4,
         html[data-bs-theme="dark"] main h5,
+        html[data-bs-theme="dark"] main .h1,
+        html[data-bs-theme="dark"] main .h2,
+        html[data-bs-theme="dark"] main .h3,
+        html[data-bs-theme="dark"] main .h4,
+        html[data-bs-theme="dark"] main .h5,
         html[data-bs-theme="dark"] .text-dark:not(table *),
+        html[data-bs-theme="dark"] [style*="color: #000"]:not(.badge):not(table *),
+        html[data-bs-theme="dark"] [style*="color: #0f172a"]:not(.badge):not(table *),
+        html[data-bs-theme="dark"] [style*="color: #111827"]:not(.badge):not(table *),
+        html[data-bs-theme="dark"] [style*="color: #212529"]:not(.badge):not(table *),
         html[data-bs-theme="dark"] [style*="color: #2c3e50"]:not(.badge):not(table *),
         html[data-bs-theme="dark"] [style*="color: #1e293b"]:not(.badge):not(table *),
         html[data-bs-theme="dark"] [style*="color: #333"]:not(.badge):not(table *),
@@ -578,11 +639,30 @@
             color: #cbd5e1 !important;
         }
 
-        /* Tabel di Mode Gelap: Background bawaan tema, khusus font teks diubah jadi putih */
-        html[data-bs-theme="dark"] table,
+        /* Tabel di Mode Gelap: Header & isi mengikuti tema gelap agar kontras terjaga */
+        html[data-bs-theme="dark"] .table,
+        html[data-bs-theme="dark"] table {
+            --bs-table-bg: #162033;
+            --bs-table-striped-bg: #1c2840;
+            --bs-table-hover-bg: #1e293b;
+            --bs-table-border-color: #2d3b55;
+            color: #f8fafc !important;
+        }
+
+        html[data-bs-theme="dark"] table thead,
+        html[data-bs-theme="dark"] table thead tr,
         html[data-bs-theme="dark"] table thead th:not([style*="background"]),
+        html[data-bs-theme="dark"] .table-light,
+        html[data-bs-theme="dark"] .table-light > th,
+        html[data-bs-theme="dark"] .table-light > td {
+            background-color: #1e293b !important;
+            color: #f8fafc !important;
+            border-color: #2d3b55 !important;
+        }
+
         html[data-bs-theme="dark"] table tbody td:not([style*="background"]) {
             color: #f8fafc !important;
+            border-color: #2d3b55 !important;
         }
 
         html[data-bs-theme="dark"] table tbody td:not([style*="background"]) .text-dark:not(.badge),
@@ -639,6 +719,9 @@
 </head>
 <body>
 
+    <!-- BACKDROP MENU HP -->
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+
     <!-- SIDEBAR -->
     <aside id="sidebar">
         <div class="sidebar-header">
@@ -653,8 +736,8 @@
                     <small class="text-white-50" style="font-size: 0.65rem;">PT CIPTA TEKNOLOGI CENDEKIA</small>
                 </div>
             </a>
-            <!-- TOMBOL GARIS TIGA SELALU TAMPIL DI SEMUA UKURAN LAYAR -->
-            <button id="sidebarToggle" type="button" title="Perkecil / Perlebar Menu">
+            <!-- TOMBOL GARIS TIGA / TUTUP -->
+            <button id="sidebarToggle" type="button" title="Perkecil / Tutup Menu">
                 <i class="bi bi-list fs-5"></i>
             </button>
         </div>
@@ -726,6 +809,13 @@
                 </a>
                 @endhasanyrole
 
+                @hasrole('admin_pusat')
+                <a href="{{ Route::has('targets.index') ? route('targets.index') : '#' }}" class="nav-item-link {{ request()->routeIs('targets.*') ? 'active' : '' }}">
+                    <i class="bi bi-bullseye"></i>
+                    <span class="nav-text">Target Produksi & Stok</span>
+                </a>
+                @endhasrole
+
                 <div class="sidebar-category">DATA & TRANSAKSI</div>
                 <a href="{{ Route::has('panen.index') ? route('panen.index') : '#' }}" class="nav-item-link {{ request()->routeIs('panen.*') ? 'active' : '' }}">
                     <i class="bi bi-journal-text"></i>
@@ -793,6 +883,11 @@
         <!-- TOPBAR HEADER -->
         <header class="topbar flex-nowrap gap-2">
             <div class="d-flex align-items-center gap-2 overflow-hidden" style="min-width: 0;">
+                <!-- TOMBOL MENU KHUSUS LAYAR HP (< 768px) -->
+                <button id="mobileMenuBtn" class="d-md-none" type="button" title="Buka Menu">
+                    <i class="bi bi-list fs-5"></i>
+                </button>
+
                 <div class="overflow-hidden" style="min-width: 0;">
                     <h6 class="fw-bold mb-0 text-truncate" style="font-size: clamp(0.78rem, 2.8vw, 0.95rem); line-height: 1.2;">
                         Sistem Informasi Pertanian & Stok Benih
@@ -875,27 +970,79 @@
         document.addEventListener("DOMContentLoaded", function() {
             const sidebar = document.getElementById("sidebar");
             const sidebarToggle = document.getElementById("sidebarToggle");
+            const mobileMenuBtn = document.getElementById("mobileMenuBtn");
+            const sidebarBackdrop = document.getElementById("sidebarBackdrop");
             const themeToggle = document.getElementById("themeToggle");
             const themeIcon = document.getElementById("themeIcon");
             const htmlEl = document.documentElement;
 
-            // Atur kondisi awal: di layar kecil (< 992px) default collapsed agar konten tetap lega, di layar besar ikuti localStorage
-            if (window.innerWidth < 992) {
-                sidebar.classList.add("collapsed");
-            } else if (localStorage.getItem("sipanen-sidebar-state") === "collapsed") {
-                sidebar.classList.add("collapsed");
+            function openMobileSidebar() {
+                sidebar.classList.remove("collapsed");
+                sidebar.classList.add("mobile-open");
+                if (sidebarBackdrop) sidebarBackdrop.classList.add("show");
             }
 
-            // Tombol Toggle bekerja di SEMUA ukuran layar (Desktop, Tablet, maupun HP/Split Screen)
+            function closeMobileSidebar() {
+                sidebar.classList.remove("mobile-open");
+                if (sidebarBackdrop) sidebarBackdrop.classList.remove("show");
+            }
+
+            function syncSidebarMode() {
+                if (window.innerWidth < 768) {
+                    closeMobileSidebar();
+                    sidebar.classList.remove("collapsed");
+                } else if (window.innerWidth < 992) {
+                    closeMobileSidebar();
+                    sidebar.classList.add("collapsed");
+                } else {
+                    closeMobileSidebar();
+                    if (localStorage.getItem("sipanen-sidebar-state") === "collapsed") {
+                        sidebar.classList.add("collapsed");
+                    } else {
+                        sidebar.classList.remove("collapsed");
+                    }
+                }
+            }
+
+            syncSidebarMode();
+            window.addEventListener("resize", syncSidebarMode);
+
+            // Tombol buka menu di Topbar HP
+            if (mobileMenuBtn) {
+                mobileMenuBtn.addEventListener("click", function(e) {
+                    e.stopPropagation();
+                    openMobileSidebar();
+                });
+            }
+
+            // Klik area luar (backdrop) menutup menu di HP
+            if (sidebarBackdrop) {
+                sidebarBackdrop.addEventListener("click", closeMobileSidebar);
+            }
+
+            // Tombol Toggle di dalam Sidebar
             if (sidebarToggle) {
                 sidebarToggle.addEventListener("click", function(e) {
                     e.stopPropagation();
-                    sidebar.classList.toggle("collapsed");
-                    if (window.innerWidth >= 992) {
-                        localStorage.setItem("sipanen-sidebar-state", sidebar.classList.contains("collapsed") ? "collapsed" : "expanded");
+                    if (window.innerWidth < 768) {
+                        closeMobileSidebar();
+                    } else {
+                        sidebar.classList.toggle("collapsed");
+                        if (window.innerWidth >= 992) {
+                            localStorage.setItem("sipanen-sidebar-state", sidebar.classList.contains("collapsed") ? "collapsed" : "expanded");
+                        }
                     }
                 });
             }
+
+            // Tutup drawer otomatis saat link menu diklik di layar HP
+            sidebar.querySelectorAll(".nav-item-link").forEach(function(link) {
+                link.addEventListener("click", function() {
+                    if (window.innerWidth < 768) {
+                        closeMobileSidebar();
+                    }
+                });
+            });
 
             // Toggle Mode Gelap / Terang
             function updateThemeIcon(theme) {

@@ -11,6 +11,7 @@ use App\Http\Controllers\WilayahController;
 use App\Http\Controllers\ActivityLogController;
 use App\Http\Controllers\SystemSettingController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TargetStokController;
 use App\Http\Controllers\Admin\Reports\AdminRekapReportController;
 use App\Http\Controllers\Petugas\Reports\PetugasRekapReportController;
 
@@ -63,6 +64,7 @@ Route::middleware(['auth'])->group(function () {
     // Admin Pusat Management
     Route::middleware(['role:admin_pusat'])->group(function () {
         Route::resource('users', UserController::class);
+        Route::resource('targets', TargetStokController::class)->only(['index', 'store', 'update', 'destroy']);
         
         // PENGATURAN SISTEM (GET & POST)
         Route::get('/settings', [SystemSettingController::class, 'index'])->name('settings.index');
