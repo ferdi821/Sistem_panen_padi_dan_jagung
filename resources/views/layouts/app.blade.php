@@ -830,6 +830,14 @@
                     <span class="nav-text">Riwayat Mutasi</span>
                 </a>
 
+                {{-- MENU BARU KHUSUS PETUGAS PROVINSI --}}
+                @hasrole('petugas_provinsi')
+                <a href="{{ Route::has('petugas.monitoring.index') ? route('petugas.monitoring.index') : '#' }}" class="nav-item-link {{ request()->routeIs('petugas.monitoring.*') ? 'active' : '' }}">
+                    <i class="bi bi-exclamation-diamond"></i>
+                    <span class="nav-text">Target & Peringatan</span>
+                </a>
+                @endhasrole
+
                 <div class="sidebar-category">LAPORAN</div>
 
                 @hasrole('admin_pusat')

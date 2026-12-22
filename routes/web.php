@@ -14,6 +14,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\TargetStokController;
 use App\Http\Controllers\Admin\Reports\AdminRekapReportController;
 use App\Http\Controllers\Petugas\Reports\PetugasRekapReportController;
+use App\Http\Controllers\PetugasMonitoringController;
 
 Route::get('/', fn() => redirect()->route('login'));
 
@@ -82,6 +83,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/petugas/rekap-bbpsip', [PetugasRekapReportController::class, 'index'])->name('petugas.report.rekap');
         Route::get('/petugas/rekap-bbpsip/pdf', [PetugasRekapReportController::class, 'exportPdf'])->name('petugas.report.rekap.pdf');
         Route::get('/petugas/rekap-bbpsip/excel', [PetugasRekapReportController::class, 'exportExcel'])->name('petugas.report.rekap.excel');
+        Route::get('/petugas/target-peringatan', [PetugasMonitoringController::class, 'index'])->name('petugas.monitoring.index');
 
         // CRUD Master Benih (Khusus Petugas)
         Route::resource('benih', BenihController::class)->except(['index', 'show']);
